@@ -296,6 +296,39 @@ def shift_srt(text, a, b):
     return "\n".join(out)
 
 
+def check_stills(plan, names, p):
+    """Stop on a wrong picture number, time, image or font before any video is made.
+    `p` is the video the stills are taken from, or None."""
+    def look_at(what, spec):
+        if spec.get("image"):
+            if not Path(spec["image"]).expanduser().is_file():
+                sys.exit(f"{what}: there is no image at {spec['image']}")
+        elif "time" not in spec:
+            sys.exit(f"{what} needs a \"time\" or an \"image\"")
+        elif p is None:
+            sys.exit(f"{what} needs an \"image\", because the plan has no source video")
+        elif not 0 <= spec["time"] < p["dur"]:
+            sys.exit(f"{what} is at {spec['time']} s, but the video is {p['dur']:.2f} s long")
+
+    pictures = plan.get("pictures", [])
+    for c in names:
+        if not CHANNELS[c].get("pictures"):
+            continue
+        for n in plan.get("pictures_for", {}).get(c, []):
+            if not 1 <= n <= len(pictures):
+                sys.exit(f"\"pictures_for\" asks for picture {n} for {c}, but the plan has {len(pictures)}. Count from 1.")
+        for i, s in enumerate(pictures):
+            look_at(f"Picture {i + 1}", s)
+    cover = plan.get("cover", {})
+    for kind in sorted({k for c in names for k in CHANNELS[c]["covers"]}):
+        spec = {**cover, **cover.get(kind, {})}
+        if spec.get("image") or "time" in spec:
+            look_at(f"The {kind} cover", spec)
+            for key in ("font", "subfont"):
+                if spec.get(key) and not Path(spec[key]).expanduser().is_file():
+                    sys.exit(f"The {kind} cover: there is no font at {spec[key]}. Correct \"{key}\", or leave it out for a default.")
+
+
 def build(plan_path, only):
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
     name, out = plan["name"], Path(plan["out"]).expanduser()
@@ -311,6 +344,7 @@ def build(plan_path, only):
     trims = plan.get("trim", {})
 
     # Refuse before spending minutes on encoding.
+    check_stills(plan, names, p or tp)
     jobs = []
     for c in names:
         for v in CHANNELS[c]["videos"] if (src or tall_src) else []:

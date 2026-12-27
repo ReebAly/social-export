@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Runs look, build and check on a generated 6 second video, for all seven channels.
+"""Runs look, build and check on a generated 6 second video, for all seven channels,
+and makes sure a wrong plan is refused before anything is built.
 
   python3 tests/smoke.py
 """
@@ -11,10 +12,12 @@ SCRIPT = ROOT / "social.py"
 CHANNELS = json.loads((ROOT / "channels.json").read_text(encoding="utf-8"))["channels"]
 
 
-def social(*args, expect=0):
+def social(*args, expect=0, says=""):
     r = subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
     if r.returncode != expect:
         sys.exit(f"social.py {args[0]} returned {r.returncode}, expected {expect}\n{r.stdout}\n{r.stderr}")
+    if says not in r.stderr or "Traceback" in r.stderr:
+        sys.exit(f"social.py {args[0]} should have said {says!r}, but said:\n{r.stderr}")
     return r.stdout
 
 
@@ -37,6 +40,21 @@ with tempfile.TemporaryDirectory() as tmp:
         "pictures": [{"time": 1}, {"time": 4, "x": 0.4}],
     }
     (tmp / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+
+    wrong = {
+        "asks for picture 7 for X, but the plan has 2": {"pictures_for": {"X": [1, 7]}},
+        "asks for picture 0 for X": {"pictures_for": {"X": [0]}},
+        "Picture 2 is at 99 s, but the video is 6.00 s long": {"pictures": [{"time": 1}, {"time": 99}]},
+        "Picture 1 needs a": {"pictures": [{"x": 0.5}]},
+        "Picture 1: there is no image at": {"pictures": [{"image": str(tmp / "none.png")}]},
+        "cover is at 99 s": {"cover": {"title": "DEMO", "time": 99}},
+        "there is no font at": {"cover": {**plan["cover"], "font": str(tmp / "none.ttf")}},
+    }
+    for says, change in wrong.items():
+        (tmp / "wrong.json").write_text(json.dumps({**plan, **change}), encoding="utf-8")
+        social("build", tmp / "wrong.json", expect=1, says=says)
+        assert not out.exists(), "a wrong plan must be refused before anything is built"
+
     social("build", tmp / "plan.json")
 
     social("check", out, expect=1)  # no POST.md yet, so it has to complain
@@ -47,4 +65,4 @@ with tempfile.TemporaryDirectory() as tmp:
     social("check", out)
     assert "Héllo 👋" in (out / "X" / "captions.srt").read_text(encoding="utf-8")
 
-print(f"All {len(CHANNELS)} channels built and checked")
+print(f"All {len(CHANNELS)} channels built and checked, {len(wrong)} wrong plans refused")

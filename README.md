@@ -42,7 +42,7 @@ python3 -m pip install --user "pillow>=10.1"
 
 If pip says the environment is externally managed, install Pillow in a virtual environment and start Claude Code with it active.
 
-Tested on macOS. Linux and Windows should work but have not been tested.
+Tested on macOS and Linux (Debian 12). Windows should work but has not been tested.
 
 ## Install
 
@@ -82,7 +82,7 @@ Limits live in [channels.json](skills/social-export/scripts/channels.json), with
 python3 tests/smoke.py
 ```
 
-It generates a short video, then builds and checks all seven channels.
+It generates a short video, builds and checks all seven channels, and makes sure plans with mistakes are refused.
 
 ## License
 
