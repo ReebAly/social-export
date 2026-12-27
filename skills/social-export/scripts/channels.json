@@ -1,0 +1,49 @@
+{
+  "checked": "2026-12-26",
+  "channels": {
+    "YouTube": {
+      "max_seconds": 43200, "max_mb": 200000, "captions": true,
+      "videos": [{"file": "youtube", "shape": "4k"}, {"file": "short", "shape": "tall", "max_seconds": 180, "optional": true}],
+      "covers": {"wide": "thumbnail.jpg", "tall": "short-cover.jpg"}, "cover_needs": {"wide": "youtube", "tall": "short"},
+      "fields": [{"name": "Title", "max": 100}, {"name": "Description", "max": 5000}, {"name": "Tags", "max": 500, "no": "#", "why": "tags are separated by commas, without #"},
+                 {"name": "Short title", "max": 100, "optional": true}, {"name": "Short description", "max": 5000, "optional": true}, {"name": "Pinned comment", "max": 10000, "optional": true}]
+    },
+    "Instagram": {
+      "max_seconds": 900, "max_mb": 300, "max_hashtags": 5,
+      "videos": [{"file": "reel", "shape": "tall"}],
+      "covers": {"tall": "cover.jpg"}, "pictures": {"shape": "post", "max": 10},
+      "fields": [{"name": "Reel caption", "max": 2200, "no": "https?://", "why": "links in captions cannot be tapped, so say \"link in bio\""},
+                 {"name": "Carousel caption", "max": 2200, "optional": true, "no": "https?://", "why": "links in captions cannot be tapped, so say \"link in bio\""}]
+    },
+    "TikTok": {
+      "max_seconds": 600, "max_mb": 1000, "max_hashtags": 5,
+      "videos": [{"file": "tiktok", "shape": "tall"}],
+      "covers": {"tall": "cover.jpg"},
+      "fields": [{"name": "Caption", "max": 2200, "no": "https?://", "why": "links in captions cannot be tapped, so say \"link in bio\""}]
+    },
+    "Meta": {
+      "max_seconds": 300, "max_mb": 1000, "captions": true,
+      "videos": [{"file": "facebook-threads", "shape": "tall"}],
+      "covers": {"tall": "cover.jpg"}, "pictures": {"shape": "post", "max": 10},
+      "fields": [{"name": "Facebook post", "max": 2000}, {"name": "Threads post", "max": 500}, {"name": "Threads reply", "max": 500, "optional": true}]
+    },
+    "LinkedIn": {
+      "max_seconds": 900, "max_mb": 5000, "max_hashtags": 3, "captions": true,
+      "videos": [{"file": "linkedin", "shape": "wide"}],
+      "covers": {"wide": "cover.jpg"},
+      "fields": [{"name": "Post", "max": 3000}, {"name": "First comment", "max": 1250, "optional": true}]
+    },
+    "X": {
+      "max_seconds": 140, "max_mb": 512, "max_hashtags": 2, "captions": true,
+      "videos": [{"file": "x", "shape": "wide"}],
+      "covers": {"wide": "cover.jpg"}, "pictures": {"shape": "wide", "max": 4},
+      "fields": [{"name": "Main post", "max": 280, "no": "https?://", "why": "put the link in the first reply"}, {"name": "Reply", "max": 280}]
+    },
+    "Reddit": {
+      "max_seconds": 900, "max_mb": 1000, "max_hashtags": 0,
+      "videos": [{"file": "reddit", "shape": "wide"}],
+      "covers": {"wide": "cover.jpg"}, "pictures": {"shape": "wide", "max": 10},
+      "fields": [{"name": "Title", "max": 300}, {"name": "First comment", "max": 10000}]
+    }
+  }
+}

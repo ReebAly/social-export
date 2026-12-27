@@ -1,0 +1,12 @@
+{
+  "name": "social-export",
+  "owner": { "name": "Areeb Ali" },
+  "metadata": { "description": "The social-export skill for Claude Code." },
+  "plugins": [
+    {
+      "name": "social-export",
+      "source": "./",
+      "description": "Turns a project's video or pictures into ready-to-post packages for seven social channels."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "social-export",
+  "version": "1.0.0",
+  "description": "Turns a project's video or pictures into ready-to-post packages for YouTube, Instagram, TikTok, Meta, LinkedIn, X and Reddit.",
+  "author": { "name": "Areeb Ali" },
+  "license": "MIT",
+  "keywords": ["social-media", "video", "ffmpeg", "marketing", "launch"]
+}
