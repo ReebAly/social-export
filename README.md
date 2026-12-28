@@ -2,6 +2,8 @@
 
 A [Claude Code](https://code.claude.com) skill that turns one video, or a few pictures, into ready-to-post packages for seven social channels. You upload and paste. It never posts, logs in or messages for you.
 
+It uses the open [Agent Skills](https://agentskills.io) format, so it should also work in [other coding agents](#other-coding-agents).
+
 Ask Claude something like:
 
 > Export this trailer for YouTube, Instagram and X
@@ -30,7 +32,7 @@ Each `POST.md` holds the text to paste, written for that channel, with keywords,
 
 ## Requirements
 
-- Claude Code
+- Claude Code, or another agent that supports Agent Skills, can run commands and can look at images
 - Python 3.9 or newer
 - [ffmpeg](https://ffmpeg.org) (with ffprobe)
 - Pillow 10.1 or newer
@@ -40,11 +42,13 @@ brew install ffmpeg                          # Debian or Ubuntu: sudo apt instal
 python3 -m pip install --user "pillow>=10.1"
 ```
 
-If pip says the environment is externally managed, install Pillow in a virtual environment and start Claude Code with it active.
+If pip says the environment is externally managed, install Pillow in a virtual environment and start your agent with it active.
 
 Tested on macOS and Linux (Debian 12). Windows should work but has not been tested.
 
 ## Install
+
+### Claude Code
 
 As a plugin, inside Claude Code:
 
@@ -60,6 +64,25 @@ git clone https://github.com/ReebAly/social-export.git
 mkdir -p ~/.claude/skills
 cp -R social-export/skills/social-export ~/.claude/skills/
 ```
+
+### Other coding agents
+
+Codex, Cursor, Gemini CLI and GitHub Copilot all read `~/.agents/skills`, so one copy covers them:
+
+```bash
+git clone https://github.com/ReebAly/social-export.git
+mkdir -p ~/.agents/skills
+cp -R social-export/skills/social-export ~/.agents/skills/
+```
+
+| Agent | How to start it |
+|---|---|
+| [Codex](https://developers.openai.com/codex/skills) | Type `$social-export`, or pick it from `/skills` |
+| [Cursor](https://cursor.com/docs/skills) | Type `/` in Agent chat and search for it |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | Ask for it in plain words |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | Ask for it in plain words |
+
+These steps follow each agent's documentation. The skill itself has only been tested in Claude Code, so reports from other agents are welcome.
 
 ## Use the script on its own
 
